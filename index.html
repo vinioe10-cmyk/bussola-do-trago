@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d0b14">
+<title>Bússola do Trago</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d0b14;--bg2:#2c1220;--ink:#fbeee0;--mute:#c9a9b3;--gold:#ffb000;--ok:#7dff9a;--line:#4a2335}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px);overflow-x:clip}
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-top:14px}
+h1{font:28px/1.05 'Bowlby One',Outfit,sans-serif;margin:0;letter-spacing:.5px}
+h1 small{display:block;font:600 14px Outfit,sans-serif;color:var(--mute);margin-top:4px;letter-spacing:0}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Bússola do Trago<small>aponta pro álcool mais perto de você</small></h1>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--bg2);border:2px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1d0b14}
+.chips button:focus-visible,.btn:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.row select{font:16px Outfit,sans-serif;background:var(--bg2);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+</style>
+<div class="chips" id="chips" role="group" aria-label="Tipo de lugar"></div>
+<div class="row">
+  <label for="raio">Raio de busca</label>
+  <select id="raio"><option value="1000">1 km</option><option value="3000" selected>3 km</option><option value="8000">8 km</option></select>
+  <label><input type="checkbox" id="merc"> incluir mercado/conveniência</label>
+</div>
+
+<style>
+.dial{position:relative;width:min(86vw,380px);aspect-ratio:1;margin:6px auto 0}
+.dial svg{width:100%;height:100%;display:block}
+#rose{transition:transform .15s linear}
+#needle{transition:transform .15s linear;transform-origin:150px 150px}
+.hud{text-align:center}
+.dist{font:44px/1 'Bowlby One',sans-serif;color:var(--gold)}
+.dist.on{color:var(--ok)}
+.nome{font-size:20px;font-weight:800;margin-top:6px}
+.tipo{color:var(--mute);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--gold);color:#1d0b14;font-weight:800;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.msg{background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px}
+.msg:empty{display:none}
+</style>
+<div class="dial">
+<svg viewBox="0 0 300 300" aria-hidden="true">
+  <g id="rose" style="transform-origin:150px 150px">
+    <circle cx="150" cy="150" r="140" fill="#2c1220" stroke="#4a2335" stroke-width="4"/>
+    <circle cx="150" cy="150" r="112" fill="none" stroke="#4a2335" stroke-width="2" stroke-dasharray="2 10"/>
+    <g font-family="Bowlby One, sans-serif" font-size="20" text-anchor="middle" fill="#c9a9b3">
+      <text x="150" y="38" fill="#ff5a7a">N</text><text x="268" y="157">L</text><text x="150" y="276">S</text><text x="32" y="157">O</text>
+    </g>
+  </g>
+  <g id="needle">
+    <polygon points="150,30 172,150 150,138 128,150" fill="#ffb000" id="tip"/>
+    <polygon points="150,270 168,150 150,162 132,150" fill="#4a2335"/>
+    <circle cx="150" cy="150" r="30" fill="#1d0b14" stroke="#ffb000" stroke-width="4" id="hub"/>
+    <text x="150" y="160" text-anchor="middle" font-size="26">🍺</text>
+  </g>
+</svg>
+</div>
+<div class="hud">
+  <div class="dist" id="dist">—</div>
+  <div class="nome" id="nome">Toque em começar</div>
+  <div class="tipo" id="tipo">precisa de GPS e da bússola do celular</div>
+  <div class="acts">
+    <button class="btn" id="start">Começar</button>
+    <a class="btn ghost" id="maps" href="#" target="_blank" rel="noopener" hidden>Abrir rota no Maps</a>
+  </div>
+</div>
+<div class="msg" id="msg" role="status"></div>
+
+<style>
+h2{font-size:15px;font-weight:600;color:var(--mute);margin:8px 0 0}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ol button{width:100%;display:flex;gap:10px;align-items:center;justify-content:space-between;text-align:left;background:var(--bg2);border:2px solid transparent;border-radius:12px;padding:10px 12px;min-height:52px}
+ol button[aria-current=true]{border-color:var(--gold)}
+ol b{display:block;font-weight:600}
+ol span{color:var(--mute);font-size:13px}
+ol em{font-style:normal;font-weight:800;color:var(--gold);white-space:nowrap}
+footer{color:var(--mute);font-size:13px;text-align:center;margin-top:8px}
+footer a{color:var(--mute)}
+</style>
+<h2 id="lh" hidden>Mais perto</h2>
+<ol id="lista"></ol>
+<footer>Dados © <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>. Beba com moderação · proibido para menores de 18.</footer>
+</main>
+
+<script>
+{
+const TIPOS = [
+  {id:'tudo', nome:'Tudo'},
+  {id:'bar', nome:'Bar / pub'},
+  {id:'loja', nome:'Loja de bebidas'},
+  {id:'cerveja', nome:'Só cerveja'},
+];
+const ROTULO = {bar:'Bar',pub:'Pub',biergarten:'Biergarten',nightclub:'Balada',alcohol:'Loja de bebidas',wine:'Adega / vinhos',beverages:'Distribuidora de bebidas',beer:'Loja de cerveja',brewery:'Cervejaria',supermarket:'Mercado',convenience:'Conveniência'};
+const SERVERS = ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let filtro = 'tudo', pos = null, lastFetchPos = null, lugares = [], alvo = null, alvoFixo = false;
+let heading = null, roseAng = 0, needleAng = 0, buscando = false;
+
+try { filtro = localStorage.getItem('goro-filtro') || 'tudo'; } catch(e) {}
+
+function renderChips(){
+  $('chips').innerHTML = TIPOS.map(t => `<button data-t="${t.id}" aria-pressed="${t.id===filtro}">${t.nome}</button>`).join('');
+}
+renderChips();
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  filtro = b.dataset.t; alvoFixo = false;
+  try { localStorage.setItem('goro-filtro', filtro); } catch(e) {}
+  renderChips(); if(pos) buscar(true);
+});
+$('raio').addEventListener('change', () => pos && buscar(true));
+$('merc').addEventListener('change', () => pos && buscar(true));
+
+// ---------- geo math ----------
+const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
+function distM(a,b){
+  const R=6371000, dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon);
+  const h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function rumo(a,b){
+  const y=Math.sin(rad(b.lon-a.lon))*Math.cos(rad(b.lat));
+  const x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lon-a.lon));
+  return (deg(Math.atan2(y,x))+360)%360;
+}
+const fmt = m => m<1000 ? Math.round(m)+' m' : (m/1000).toFixed(m<10000?1:0).replace('.',',')+' km';
+
+// ---------- Overpass ----------
+function query(lat,lon,r){
+  const A = `(around:${r},${lat},${lon})`;
+  const p = [];
+  if(filtro==='tudo'||filtro==='bar') p.push(`nwr["amenity"~"^(bar|pub|biergarten|nightclub)$"]${A};`);
+  if(filtro==='tudo'||filtro==='loja') p.push(`nwr["shop"~"^(alcohol|wine|beverages|beer)$"]${A};`);
+  if(filtro==='tudo'||filtro==='cerveja') p.push(`nwr["craft"="brewery"]${A};nwr["amenity"~"^(pub|biergarten)$"]${A};nwr["shop"="beer"]${A};nwr["microbrewery"="yes"]${A};nwr["brewery"]${A};nwr["drink:beer"~"yes|served|retail"]${A};`);
+  if($('merc').checked && filtro!=='bar') p.push(`nwr["shop"~"^(supermarket|convenience)$"]${A};`);
+  return `[out:json][timeout:20];(${p.join('')});out center tags 200;`;
+}
+async function overpass(q){
+  let err;
+  for(const s of SERVERS){
+    try{
+      const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 25000);
+      const r = await fetch(s,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
+      clearTimeout(t);
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return await r.json();
+    }catch(e){ err = e; }
+  }
+  throw err;
+}
+function tipoDe(t){
+  if(t.craft==='brewery') return ROTULO.brewery;
+  return ROTULO[t.amenity] || ROTULO[t.shop] || 'Bebida';
+}
+async function buscar(force){
+  if(!pos || buscando) return;
+  if(!force && lastFetchPos && distM(pos,lastFetchPos) < 250) { atualizar(); return; }
+  buscando = true; msg('Procurando lugares por perto…');
+  try{
+    const d = await overpass(query(pos.lat,pos.lon,$('raio').value));
+    const vistos = new Set();
+    lugares = d.elements.map(e => ({
+      id:e.type+e.id, lat:e.lat ?? e.center?.lat, lon:e.lon ?? e.center?.lon,
+      nome:e.tags?.name || tipoDe(e.tags||{}), tipo:tipoDe(e.tags||{}), aberto:e.tags?.opening_hours || ''
+    })).filter(l => l.lat!=null && !vistos.has(l.id) && vistos.add(l.id));
+    lastFetchPos = {...pos};
+    if(!lugares.length) msg('Nada encontrado nesse raio. Tenta aumentar o raio ou trocar o filtro — o mapa do OpenStreetMap pode não ter tudo cadastrado.');
+    else msg('');
+    if(alvoFixo && !lugares.find(l=>l.id===alvo?.id)) alvoFixo = false;
+    atualizar();
+  }catch(e){
+    msg('Não consegui buscar os lugares agora (servidor do mapa ocupado ou sem internet). Tenta de novo em alguns segundos.');
+  }finally{ buscando = false; }
+}
+
+// ---------- UI ----------
+function msg(t){ $('msg').textContent = t; }
+function atualizar(){
+  if(!pos) return;
+  lugares.forEach(l => { l.d = distM(pos,l); l.b = rumo(pos,l); });
+  lugares.sort((a,b)=>a.d-b.d);
+  if(!alvoFixo) alvo = lugares[0] || null;
+  else alvo = lugares.find(l=>l.id===alvo.id) || lugares[0] || null;
+  const top = lugares.slice(0,10);
+  $('lh').hidden = !top.length;
+  $('lista').innerHTML = top.map(l => `<li><button data-id="${esc(l.id)}" aria-current="${l.id===alvo?.id}"><div><b>${esc(l.nome)}</b><span>${esc(l.tipo)}</span></div><em>${fmt(l.d)}</em></button></li>`).join('');
+  if(alvo){
+    $('nome').textContent = alvo.nome;
+    $('tipo').textContent = alvo.tipo + (alvo.aberto ? ' · ' + alvo.aberto : '');
+    $('maps').hidden = false;
+    $('maps').href = `https://www.google.com/maps/dir/?api=1&destination=${alvo.lat},${alvo.lon}&travelmode=walking`;
+  } else {
+    $('dist').textContent = '—'; $('nome').textContent = 'Nenhum lugar'; $('tipo').textContent = ''; $('maps').hidden = true;
+  }
+  desenhar();
+}
+$('lista').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  alvo = lugares.find(l=>l.id===b.dataset.id); alvoFixo = true; atualizar();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+// rotação suave pelo caminho mais curto
+function giro(atual, alvoAng){ let d = ((alvoAng - atual) % 360 + 540) % 360 - 180; return atual + d; }
+let ultimoVibr = 0;
+function desenhar(){
+  const h = heading ?? 0;
+  roseAng = giro(roseAng, -h);
+  $('rose').style.transform = `rotate(${roseAng}deg)`;
+  if(!alvo) return;
+  const rel = alvo.b - h;
+  needleAng = giro(needleAng, rel);
+  $('needle').style.transform = `rotate(${needleAng}deg)`;
+  const relN = ((rel % 360) + 540) % 360 - 180;
+  const certo = heading!=null && Math.abs(relN) < 12;
+  $('dist').textContent = fmt(alvo.d);
+  $('dist').classList.toggle('on', certo);
+  $('tip').setAttribute('fill', certo ? '#7dff9a' : '#ffb000');
+  $('hub').setAttribute('stroke', certo ? '#7dff9a' : '#ffb000');
+  if(certo && navigator.vibrate && Date.now()-ultimoVibr > 4000){ navigator.vibrate(40); ultimoVibr = Date.now(); }
+}
+
+// ---------- sensores ----------
+function onOrient(e){
+  let h = null;
+  if(typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;       // iPhone
+  else if(e.absolute && e.alpha != null) h = 360 - e.alpha;                        // Android
+  if(h == null) return;
+  const so = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  heading = (h + so + 360) % 360;
+  requestAnimationFrame(desenhar);
+}
+async function ligarBussola(){
+  try{
+    if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
+      const r = await DeviceOrientationEvent.requestPermission();
+      if(r !== 'granted') throw new Error('negado');
+    }
+    if('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onOrient);
+    else window.addEventListener('deviceorientation', onOrient);
+    setTimeout(()=>{ if(heading==null) msg('Sem bússola detectada (normal no computador). A seta aponta considerando o topo da tela como Norte.'); }, 3000);
+  }catch(e){
+    msg('Bússola não liberada. A seta vai considerar o topo da tela como Norte.');
+  }
+}
+function ligarGPS(){
+  if(!('geolocation' in navigator)){ msg('Esse navegador não tem GPS.'); return; }
+  msg('Pegando sua localização…');
+  navigator.geolocation.watchPosition(p => {
+    pos = {lat:p.coords.latitude, lon:p.coords.longitude};
+    buscar(false);
+  }, err => {
+    msg(err.code===1 ? 'Localização bloqueada. Libera o acesso à localização pra esse site nas configurações do navegador.' : 'Não consegui pegar sua localização. Vai pra um lugar com céu aberto e tenta de novo.');
+  }, {enableHighAccuracy:true, maximumAge:5000, timeout:20000});
+}
+$('start').addEventListener('click', async () => {
+  $('start').hidden = true;
+  $('nome').textContent = 'Procurando…'; $('tipo').textContent = '';
+  await ligarBussola();   // precisa ser no clique (iPhone)
+  ligarGPS();
+});
+if(!window.isSecureContext) msg('Abra esse app por um link https:// — o GPS e a bússola não funcionam em http ou abrindo o arquivo direto.');
+}
+</script>
+</body>
+</html>
