@@ -169,17 +169,14 @@ function query(lat,lon,r){
   return `[out:json][timeout:20];(${p.join('')});out center tags 200;`;
 }
 async function overpass(q){
-  let err;
-  for(const s of SERVERS){
-    try{
-      const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 25000);
+  const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 45000);
+  try{
+    return await Promise.any(SERVERS.map(async s => {
       const r = await fetch(s,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
-      clearTimeout(t);
       if(!r.ok) throw new Error('HTTP '+r.status);
       return await r.json();
-    }catch(e){ err = e; }
-  }
-  throw err;
+    }));
+  } finally { clearTimeout(t); ctl.abort(); }
 }
 function cat(t){
   if(t.craft==='brewery') return CAT.brewery;
@@ -188,7 +185,7 @@ function cat(t){
 async function buscar(force){
   if(!pos || buscando) return;
   if(!force && lastFetchPos && distM(pos,lastFetchPos) < 250){ atualizar(); return; }
-  buscando = true; msg('Procurando lugares por perto…');
+  buscando = true; msg('Procurando lugares por perto… (pode levar uns segundos)');
   try{
     const d = await overpass(query(pos.lat,pos.lon,$('raio').value));
     const vistos = new Set();
