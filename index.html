@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffd23f;--ink:#111;--red:#e63946;--card:#fff3c4;--ok:#1fa64a}
+:root{--bg:#ffd23f;--ink:#111;--card:#fff3c4;--ok:#1fa64a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 20px);overflow-x:clip}
@@ -24,13 +24,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:4px solid var(--ink);padding-bottom:10px}
 h1{font:30px/1 'Archivo Black',sans-serif;margin:0;text-transform:none}
-h1 span{color:var(--red)}
+h1 span{background:var(--ink);color:var(--bg);padding:0 6px;border-radius:6px}
 .raio{font:16px Archivo,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:8px 10px;min-height:44px;font-weight:800}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .chips button{background:transparent;border:3px solid var(--ink);border-radius:12px;padding:6px 4px;min-height:56px;font-weight:800;font-size:13px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .chips button i{font-style:normal;font-size:20px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.chips button:focus-visible,.btn:focus-visible,.raio:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips button:focus-visible,.btn:focus-visible,.raio:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .op{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;min-height:32px}
 .op input{width:20px;height:20px;accent-color:var(--ink)}
 </style>
@@ -55,10 +55,10 @@ h1 span{color:var(--red)}
 <svg viewBox="0 0 300 300" aria-hidden="true">
   <circle cx="150" cy="150" r="146" fill="#111"/>
   <circle cx="150" cy="150" r="118" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="1.5 9.2" opacity=".5"/>
-  <circle cx="150" cy="150" r="146" fill="none" stroke="#e63946" stroke-width="6" id="aro"/>
+  <circle cx="150" cy="150" r="146" fill="none" stroke="#ffd23f" stroke-width="6" id="aro"/>
   <polygon points="150,4 141,20 159,20" fill="#ffd23f"/>
   <g id="orbita">
-    <path d="M150 58 L162 86 L150 80 L138 86 Z" fill="#e63946" id="seta"/>
+    <path d="M150 58 L162 86 L150 80 L138 86 Z" fill="#ffd23f" id="seta"/>
     <circle cx="150" cy="32" r="24" fill="#ffd23f"/>
     <text x="150" y="41" text-anchor="middle" font-size="26" id="bebida">🍺</text>
   </g>
@@ -75,8 +75,8 @@ h1 span{color:var(--red)}
 .nome{font:22px/1.15 'Archivo Black',sans-serif;color:#fff}
 .tipo{font-size:14px;opacity:.85}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
-.btn{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:800;text-decoration:none;font-size:16px}
-.btn.alt{background:var(--bg);color:var(--ink)}
+.btn{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:12px;border:0;background:var(--bg);color:var(--ink);font-weight:800;text-decoration:none;font-size:16px}
+.btn.alt{background:transparent;color:var(--bg);border:3px solid var(--bg)}
 .msg{border:3px dashed var(--ink);border-radius:14px;padding:10px 14px;font-size:15px;font-weight:600}
 .msg:empty{display:none}
 </style>
@@ -244,7 +244,7 @@ function desenhar(){
   const relN = ((rel % 360) + 540) % 360 - 180;
   const certo = heading!=null && Math.abs(relN) < 12;
   $('dist').classList.toggle('on', certo);
-  $('aro').setAttribute('stroke', certo ? '#1fa64a' : '#e63946');
+  $('aro').setAttribute('stroke', certo ? '#1fa64a' : '#ffd23f');
   if(certo && navigator.vibrate && Date.now()-ultimoVibr > 4000){ navigator.vibrate(40); ultimoVibr = Date.now(); }
 }
 
